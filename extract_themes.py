@@ -1,6 +1,7 @@
 import requests
 import argparse
 import json
+import time
 
 from client import Client
 
@@ -24,7 +25,8 @@ def main():
         subjects[author["key"]] = {}
         i = 0
         while True:
-            works = client.get_works(author["key"], limit=100, offset=i * 100)
+            works = client.get_works(author["key"], limit=1000, offset=i * 1000)
+            time.sleep(1)
             if not len(works["entries"]):
                 break
 

@@ -13,29 +13,49 @@ def main():
 
     author1 = list(themes.keys())[0]
     author2 = list(themes.keys())[1]
-    author1_total = sum(themes[author1].values())
-    author2_total = sum(themes[author2].values())
 
-    diffs = []
+    author1_themes = list(
+        filter(lambda x: "orwell" not in x[0].lower(), themes[author1].items())
+    )
+    author2_themes = list(
+        filter(lambda x: "steinbeck" not in x[0].lower(), themes[author2].items())
+    )
 
-    all_themes = set()
-    for author in [author1, author2]:
-        all_themes.update(themes[author].keys())
+    author1_total = sum(map(lambda x: x[1], author1_themes))
+    author2_total = sum(map(lambda x: x[1], author2_themes))
 
-    for theme in all_themes:
-        if "orwell" in theme.lower():
-            continue
+    author1_top10 = sorted(author1_themes, key=lambda x: x[1], reverse=True)[:10]
+    author2_top10 = sorted(author2_themes, key=lambda x: x[1], reverse=True)[:10]
+    shared_top10 = sorted(
+        filter(
+            lambda x: x[0] in dict(author2_themes),
+            author1_themes,
+        ),
+        key=lambda x: x[1] + dict(author2_themes)[x[0]],
+        reverse=True,
+    )[:10]
 
-        if "steinbeck" in theme.lower():
-            continue
+    print("Top 10 Orwell themes:")
+    print("========================")
+    for theme, cnt in author1_top10:
+        print(f"{theme}: {cnt} ({cnt / author1_total:.2%})")
 
-        author1_pct = themes[author1].get(theme, 0) / author1_total
-        author2_pct = themes[author2].get(theme, 0) / author2_total
-        diff = abs(author1_pct - author2_pct)
-        diffs.append((theme, diff))
+    print()
 
-    for theme, diff in sorted(diffs, key=lambda x: x[1]):
-        print(f"{theme},{diff}")
+    print("Top 10 Steinbeck themes:")
+    print("========================")
+    for theme, cnt in author2_top10:
+        print(f"{theme}: {cnt} ({cnt / author2_total:.2%})")
+
+    print()
+
+    print(f"Top {min(10, len(shared_top10))} Shared themes:")
+    print("========================")
+    for theme, cnt in shared_top10:
+        cnt2 = dict(author2_themes)[theme]
+        print(
+            f"{theme}: {cnt} ({cnt / author1_total:.2%}) + {cnt2} ({cnt2 / author2_total:.2%})"
+        )
 
 
 if __name__ == "__main__":
